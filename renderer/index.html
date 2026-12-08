@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>Orion</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand drag">
+      <img src="../assets/icon.png" alt="">
+      <span>Orion</span>
+    </div>
+    <button class="new-chat" id="newChat" title="Nuova chat (Ctrl+N)">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Nuova chat
+    </button>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" placeholder="Cerca nelle chat">
+    </div>
+    <nav id="chatList" class="chat-list"></nav>
+    <button class="settings-btn" id="openSettings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      Impostazioni
+    </button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar drag">
+      <div class="picker no-drag" id="modelPicker">
+        <button class="picker-btn" id="modelBtn"><span id="modelLabel">Orion</span>
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="picker-menu" id="modelMenu"></div>
+      </div>
+      <div class="seg no-drag" id="thinkSeg">
+        <button data-v="off" title="Risponde subito, senza ragionare">Veloce</button>
+        <button data-v="auto" title="Ragiona solo per problemi, codice e calcoli">Auto</button>
+        <button data-v="on" title="Ragiona sempre con calma prima di rispondere">Profondo</button>
+      </div>
+      <span class="badge no-drag" title="Tutto funziona sul tuo computer: nessun dato esce dal PC">
+        <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Locale e privato
+      </span>
+    </header>
+
+    <div class="scroll" id="scroll">
+      <div class="messages" id="messages"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer" id="composer">
+        <div class="attachments" id="attachments"></div>
+        <textarea id="input" rows="1" placeholder="Chiedi qualsiasi cosa a Orion…"></textarea>
+        <div class="composer-bar">
+          <button class="icon-btn" id="attachBtn" title="Allega immagini o file di testo">
+            <svg viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+          </button>
+          <input type="file" id="fileInput" multiple hidden>
+          <span class="hint">Invio per inviare · Shift+Invio per andare a capo</span>
+          <button class="send" id="sendBtn" title="Invia">
+            <svg class="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            <svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="disclaimer">Orion funziona sul tuo PC e può commettere errori. Verifica le informazioni importanti.</div>
+    </div>
+    <div class="drop-overlay" id="dropOverlay"><div>Rilascia qui i file da allegare</div></div>
+  </main>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" class="modal">
+    <div class="modal-head">
+      <h2>Impostazioni</h2>
+      <button type="button" class="icon-btn" id="closeSettings" title="Chiudi"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="field-label">I tuoi modelli</div>
+    <div class="model-list" id="installedList"></div>
+    <div class="field-label" style="margin-top:18px">Scarica altri modelli</div>
+    <p class="help">Modelli open-source che girano sul tuo PC, gratis e senza internet.</p>
+    <div class="model-list" id="catalogList"></div>
+    <div class="key-row">
+      <input id="customModel" placeholder="Altro modello di ollama.com/library (es. mistral:7b)" autocomplete="off" spellcheck="false">
+      <button type="button" class="ghost" id="customPull">Scarica</button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="danger ghost" id="clearAll">Elimina tutte le chat</button>
+      <span style="flex:1"></span>
+      <button class="primary" value="ok" autofocus>Fatto</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
