@@ -258,6 +258,47 @@ ipcMain.handle("models:delete", async (_e, model) => {
   catch (e) { return { ok: false, error: e.message }; }
 });
 
+// ---------- IPC: Orion Cloud (cervello online: più intelligente, web, foto, immagini) ----------
+const CLOUD_API = process.env.ORION_API || "https://orionassistant.xyz/api";
+
+ipcMain.handle("cloud:chat", async (event, { reqId, messages, mode }) => {
+  const send = (type, data) => { if (!event.sender.isDestroyed()) event.sender.send("chat:event", { reqId, type, ...data }); };
+  const ctrl = new AbortController();
+  running.set(reqId, ctrl);
+  let content = "", thinking = "", sources = [], started = false;
+  try {
+    const res = await fetch(`${CLOUD_API}/chat`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
+      body: JSON.stringify({ messages, mode, web: "auto" }),
+    });
+    if (!res.ok) {
+      let msg = `Errore ${res.status}`;
+      try { msg = (await res.json()).error || msg; } catch {}
+      return { ok: false, error: msg };
+    }
+    for await (const ev of lines(res)) {
+      if (!started && (ev.t === "text" || ev.t === "think")) { started = true; send("started", {}); }
+      if (ev.t === "status" && ev.v === "web") send("status", { text: "Cerca sul web…" });
+      if (ev.t === "sources") { sources = ev.v; send("sources", { sources }); }
+      if (ev.t === "think") { thinking += ev.v; send("thinking", { text: ev.v }); }
+      if (ev.t === "text") { content += ev.v; send("text", { text: ev.v }); }
+      if (ev.t === "error") return { ok: false, error: ev.v };
+    }
+    return { ok: true, content, thinking, sources };
+  } catch (e) {
+    if (ctrl.signal.aborted) return { ok: true, stopped: true, content, thinking, sources };
+    return { ok: false, error: /fetch failed|ENOTFOUND|ECONNREFUSED|network/i.test(e.message) ? "Orion Cloud non è raggiungibile. Controlla la connessione, oppure scegli un modello sul PC." : e.message };
+  } finally { running.delete(reqId); }
+});
+
+ipcMain.handle("cloud:image", async (_e, prompt) => {
+  try {
+    const res = await fetch(`${CLOUD_API}/image`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt }) });
+    const d = await res.json();
+    return res.ok && d.image ? { ok: true, image: d.image } : { ok: false, error: d.error || "Immagine non riuscita" };
+  } catch { return { ok: false, error: "Orion Cloud non è raggiungibile. Controlla la connessione." }; }
+});
+
 // ---------- IPC: chat ----------
 const running = new Map();
 ipcMain.handle("chat:stop", (_e, reqId) => { running.get(reqId)?.abort(); return true; });

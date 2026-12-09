@@ -249,7 +249,12 @@ function paintAi(el) {
   const th = el.querySelector(".thinking");
   if (m.thinking) { th.hidden = false; th.querySelector(".tbody").textContent = m.thinking; }
   el.querySelector(".md").replaceChildren(renderMd(m.content));
+  let extra = el.querySelector(".extra");
+  if (!extra) { extra = document.createElement("div"); extra.className = "extra"; el.querySelector(".md").after(extra); }
+  extra.innerHTML = (m.image ? `<img class="gen-img" src="${m.image}" alt="">` : "") +
+    (m.sources?.length ? `<div class="sources">${m.sources.slice(0, 8).map((s, i) => `<a class="source" href="${esc(s.url)}" target="_blank" title="${esc(s.title)}"><b>${i + 1}</b><span>${esc(hostOf(s.url))}</span></a>`).join("")}</div>` : "");
 }
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 function addActions(el, index) {
   const acts = el.querySelector(".actions");
   acts.innerHTML = "";
@@ -281,7 +286,7 @@ function updateSend() {
   const b = $("sendBtn");
   b.classList.toggle("stop", !!active);
   b.title = active ? "Interrompi (Esc)" : "Invia";
-  b.disabled = !active && ((!input.value.trim() && !pending.length) || !models.length);
+  b.disabled = !active && !input.value.trim() && !pending.length;
 }
 input.addEventListener("input", autosize);
 input.addEventListener("keydown", (e) => {
@@ -292,7 +297,6 @@ $("sendBtn").onclick = () => (active ? stop() : submit());
 function submit() {
   const text = input.value.trim();
   if ((!text && !pending.length) || active) return;
-  if (!models.length) { openSettings(); toast("Prima scarica un modello"); return; }
 
   let chat = current();
   if (!chat) {
@@ -300,10 +304,14 @@ function submit() {
     chats.push(chat); currentId = chat.id;
     $("messages").innerHTML = "";
   }
+  let msg_wantImage = false;
   const msg = { role: "user", text };
   const imgs = pending.filter(p => p.image).map(p => p.image);
+  const mimes = pending.filter(p => p.image).map(p => p.mime || "image/png");
+  if (settings.model === "cloud" && (/^\/immagine\b/i.test(text) || /^(disegna|genera|crea|fammi)\s+(un[a']?\s+)?(immagine|disegno|illustrazione|logo)\b/i.test(text))) msg_wantImage = true;
   const files = pending.filter(p => p.fileText != null).map(p => ({ name: p.name, text: p.fileText }));
-  if (imgs.length) msg.images = imgs;
+  if (imgs.length) { msg.images = imgs; msg.mimes = mimes; }
+  if (msg_wantImage) msg.wantImage = true;
   if (files.length) msg.files = files;
   chat.messages.push(msg);
   chat.updated = Date.now();
@@ -355,13 +363,30 @@ async function run(chat) {
       if (th.hidden) { th.hidden = false; tl.className = "tl shimmer"; tl.textContent = "Sta ragionando…"; setStatus(""); }
       m.thinking += ev.text; th.querySelector(".tbody").textContent = m.thinking; scrollBottom();
     }
+    if (ev.type === "status") setStatus(`<span class="dots"><i></i><i></i><i></i></span><span class="shimmer">${esc(ev.text)}</span>`);
+    if (ev.type === "sources") { m.sources = ev.sources; repaint(); }
     if (ev.type === "text") {
       if (!m.content) { setStatus(""); tl.className = "tl"; tl.textContent = "Ragionamento"; }
       m.content += ev.text; repaint();
     }
   });
 
-  const res = await api.send({ reqId, messages: toModelMessages(chat.messages), model, think });
+  let res;
+  if (model === "cloud" && lastUser.wantImage) {
+    setStatus(`<span class="dots"><i></i><i></i><i></i></span><span class="shimmer">Disegna l'immagine…</span>`);
+    const r = await api.cloudImage(lastUser.text.replace(/^\/immagine\s*/i, ""));
+    res = r.ok ? { ok: true, content: "Ecco la tua immagine ✨", image: r.image } : r;
+  } else if (model === "cloud") {
+    const msgs = chat.messages.map((x) => {
+      const base = toModelMessages([x])[0];
+      const out = { role: base.role, content: base.content || (x.image ? "(Ho creato un'immagine)" : "") };
+      if (x === lastUser && x.images?.length) out.images = x.images.map((b, i) => `data:${x.mimes?.[i] || "image/png"};base64,${b}`);
+      return out;
+    });
+    res = await api.cloudSend({ reqId, messages: msgs, mode: think ? "deep" : "fast" });
+  } else {
+    res = await api.send({ reqId, messages: toModelMessages(chat.messages), model, think });
+  }
   handlers.delete(reqId);
   cancelAnimationFrame(raf);
   const stillHere = currentId === chat.id;
@@ -372,8 +397,10 @@ async function run(chat) {
   if (res.ok) {
     m.content = (res.content || "").trim();
     m.thinking = (res.thinking || "").trim();
+    if (res.sources?.length) m.sources = res.sources;
+    if (res.image) m.image = res.image;
     if (res.stopped) m._note = "Risposta interrotta.";
-    if (!m.content && !m.thinking) {
+    if (!m.content && !m.thinking && !m.image) {
       const last = chat.messages.pop();
       if (stillHere) { input.value = last.text || ""; autosize(); renderMessages(); }
       persist(); renderList();
@@ -400,9 +427,9 @@ const TEXT_EXT = /\.(txt|md|csv|json|js|ts|py|html|css|xml|yml|yaml|java|c|cpp|h
 async function addFiles(files) {
   for (const f of files) {
     if (IMG.includes(f.type)) {
-      if (!modelInfo(settings.model)?.caps.includes("vision")) { toast("Questo modello non vede le immagini. Usa Gemma 3 (scaricalo dalle Impostazioni)."); continue; }
+      if (!modelInfo(settings.model)?.caps.includes("vision")) { toast("Questo modello non vede le immagini: scegli Orion Cloud in alto."); continue; }
       if (f.size > 20e6) { toast(`${f.name} è troppo grande`); continue; }
-      pending.push({ name: f.name, image: await b64(f), preview: URL.createObjectURL(f) });
+      pending.push({ name: f.name, image: await b64(f), mime: f.type, preview: URL.createObjectURL(f) });
     } else if (f.type.startsWith("text/") || TEXT_EXT.test(f.name)) {
       if (f.size > 400e3) { toast(`${f.name} è troppo lungo per il modello`); continue; }
       pending.push({ name: f.name, fileText: await f.text() });
@@ -447,7 +474,7 @@ function renderTopbar() {
     const b = document.createElement("button");
     b.className = "picker-opt" + (mo.id === settings.model ? " sel" : "");
     const extra = [mo.caps.includes("thinking") && "ragiona", mo.caps.includes("vision") && "vede immagini"].filter(Boolean).join(" · ");
-    b.innerHTML = `<div><div class="n">${esc(mo.name)}</div><div class="s">${gb(mo.size)}${extra ? " · " + extra : ""}</div></div><span class="check">${ICON.check}</span>`;
+    b.innerHTML = `<div><div class="n">${esc(mo.name)}</div><div class="s">${mo.id === "cloud" ? "Online · il più intelligente · web, foto, immagini" : gb(mo.size) + (extra ? " · " + extra : "") + " · sul PC"}</div></div><span class="check">${ICON.check}</span>`;
     b.onclick = () => { settings.model = mo.id; persistSettings(); renderTopbar(); $("modelPicker").classList.remove("open"); };
     menu.appendChild(b);
   }
@@ -471,12 +498,13 @@ document.querySelectorAll("#thinkSeg button").forEach(b => b.onclick = () => {
 
 // ---------- modelli ----------
 let modelsLoaded = false;
+const CLOUD = { id: "cloud", name: "Orion Cloud", size: 0, caps: ["thinking", "vision", "cloud"] };
 async function refreshModels() {
   const res = await api.listModels();
   modelsLoaded = true;
   engineError = res.ok ? null : res.error;
-  models = res.ok ? res.models : [];
-  if (!modelInfo(settings.model)) settings.model = models[0]?.id || "";
+  models = [CLOUD, ...(res.ok ? res.models : [])];
+  if (!modelInfo(settings.model)) settings.model = "cloud";
   renderTopbar();
   if ($("settings").open) renderModelLists();
   if (!current()) renderMessages();

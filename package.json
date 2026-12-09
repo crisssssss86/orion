@@ -1,7 +1,7 @@
 {
   "name": "orion",
   "productName": "Orion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Orion - il tuo assistente di intelligenza artificiale",
   "main": "main.js",
   "author": "Orion",
