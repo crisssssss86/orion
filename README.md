@@ -4,107 +4,103 @@
 
 # Orion
 
-**L'intelligenza artificiale che vive nel tuo PC.**
+**L'assistente IA che fa tutto.** · *The AI assistant that does it all.*
 
-Privata, gratuita e funziona anche senza internet.
+Risponde, cerca sul web, legge foto e PDF, crea immagini. Gratis, senza account.
 
 [![Scarica per Windows](https://img.shields.io/badge/Scarica_per_Windows-Orion--Setup.exe-8b6cff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/crisssssss86/orion/releases/latest/download/Orion-Setup.exe)
+[![Usa sul telefono](https://img.shields.io/badge/Telefono-orionassistant.xyz/app-c56fd0?style=for-the-badge&logo=android&logoColor=white)](https://orionassistant.xyz/app/)
 
 [![Ultima versione](https://img.shields.io/github/v/release/crisssssss86/orion?label=versione&color=c56fd0)](https://github.com/crisssssss86/orion/releases/latest)
 [![Download](https://img.shields.io/github/downloads/crisssssss86/orion/total?label=download&color=ff8a65)](https://github.com/crisssssss86/orion/releases)
-![Windows 10 e 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2b2b3a)
+![PC, Android, iPhone](https://img.shields.io/badge/PC%20·%20Android%20·%20iPhone-2b2b3a)
+
+[🇮🇹 Italiano](#italiano) · [🇬🇧 English](#english)
 
 <img src="docs/chat.png" width="860" alt="Orion mentre risolve un calcolo passo per passo">
 
 </div>
 
-## Cos'è Orion
+## Italiano
 
-Orion è un assistente di intelligenza artificiale per Windows. Risponde alle domande, scrive codice, ti aiuta a studiare e ragiona prima di rispondere.
-
-A differenza degli assistenti online, **tutto succede sul tuo computer**: le conversazioni non vengono mai inviate a nessun server, non serve un account e non c'è nessun abbonamento.
-
-## Funzioni
-
+### Cosa sa fare
 | | |
 |---|---|
-| 🔒 **Privato al 100%** | Il modello di IA è installato sul tuo PC. Nessun messaggio esce di casa. |
-| ⚡ **Ragiona solo quando serve** | Modalità *Veloce*, *Auto* e *Profondo*. In Auto risponde subito alle domande semplici e ragiona passo per passo su calcoli, codice e problemi. |
-| 💻 **Scrive codice** | Python, JavaScript, C# e altri, con il pulsante per copiare ogni blocco. |
-| 📄 **Legge i tuoi file** | Trascina un file di testo o di codice nella chat. Con Gemma 3 capisce anche le immagini. |
-| 🧠 **Più cervelli tra cui scegliere** | Qwen 3, Gemma 3, DeepSeek R1, Llama 3.1 e qualsiasi modello della libreria Ollama, scaricabili dalle impostazioni. |
-| 💬 **Ricorda le chat** | Conversazioni salvate, divise per giorno e con la ricerca. |
-| 📴 **Funziona offline** | Internet serve solo la prima volta, per scaricare il cervello. |
+| ✨ **Risponde a tutto** | Spiegazioni semplici, consigli, traduzioni, codice e calcoli passo per passo. |
+| 🧠 **Ragiona quando serve** | *Veloce* per le domande semplici, *Profondo* per i problemi difficili, con il ragionamento visibile. |
+| 🌐 **Cerca sul web** | Per notizie e fatti recenti cerca online da solo e mostra le fonti. |
+| 📄 **Legge foto e PDF** | Fotografa un esercizio o allega i tuoi appunti: li spiega, li riassume e ti interroga. |
+| 🎤 **Parla con te** | Gli fai le domande a voce e lui ti risponde a voce (sul telefono). |
+| 🎨 **Crea immagini** | Scrivi `/immagine` seguito dalla descrizione. |
+| 🔒 **Modalità privata** | Se vuoi, il cervello gira sul tuo dispositivo, anche senza internet. |
 
-## Installazione
+### Due modalità
+| | **Orion Cloud** (predefinita) | **Modalità privata** |
+|---|---|---|
+| Dove pensa | Online, con grandi modelli open-source | Sul tuo PC o telefono |
+| Intelligenza | Alta | Buona |
+| Web, foto, voce, immagini | ✅ | Solo testo (e foto con alcuni modelli) |
+| Internet | Serve | Non serve |
+| Limiti | Limite giornaliero gratuito | Nessuno |
 
+### Installazione
+**PC (Windows 10/11):**
 1. Scarica **[Orion-Setup.exe](https://github.com/crisssssss86/orion/releases/latest/download/Orion-Setup.exe)**.
-2. Aprilo e premi **Installa**. Trovi Orion sul desktop e nel menu Start.
-3. Al primo avvio premi **Prepara Orion**: scarica da solo il motore (Ollama, circa 2 GB) e il cervello (Qwen 3 8B, circa 5 GB). Si fa una volta sola.
+2. Aprilo e premi **Installa**. Funziona subito con Orion Cloud.
+3. *(Facoltativo)* Per la modalità privata: menu in alto → **Gestisci modelli** → scarica un modello.
 
-<div align="center"><img src="docs/preparazione.png" width="720" alt="La schermata di preparazione al primo avvio"></div>
+> **Windows dice "Windows ha protetto il PC"?** Clicca **Ulteriori informazioni** → **Esegui comunque**: succede ai programmi nuovi senza firma digitale.
 
-> **Windows dice "Windows ha protetto il PC"?** Succede con i programmi nuovi che non hanno ancora una firma digitale. Clicca **Ulteriori informazioni** e poi **Esegui comunque**.
+**Telefono (Android e iPhone):** apri **[orionassistant.xyz/app](https://orionassistant.xyz/app/)** e aggiungilo alla schermata Home.
 
-## Requisiti
-
-| | Minimo | Consigliato |
+### Requisiti (PC)
+| | Orion Cloud | Modalità privata |
 |---|---|---|
-| Sistema | Windows 10, 64 bit | Windows 11 |
-| Memoria RAM | 8 GB | 16 GB o più |
-| Spazio libero | 8 GB | 15 GB |
-| Scheda video | Non serve | NVIDIA con 6 GB o più |
-| Internet | Solo per la prima preparazione | |
+| Sistema | Windows 10/11, 64 bit | Windows 10/11, 64 bit |
+| RAM | 4 GB | 16 GB consigliati |
+| Spazio | 1 GB | 8–15 GB |
+| Scheda video | Non serve | NVIDIA da 6 GB consigliata |
 
-Senza scheda video Orion funziona lo stesso, ma scrive più lentamente. Su un PC con poca memoria scegli il modello **Qwen 3 · 4B** dalle impostazioni.
+### Domande frequenti
+**È gratis?** Sì, senza abbonamenti né account. Orion Cloud ha un limite giornaliero generoso; la modalità privata non ha limiti.
+**Le mie chat sono private?** Le chat sono salvate solo sul tuo dispositivo. Con Orion Cloud i messaggi passano dal server per ottenere la risposta ma non vengono conservati; in modalità privata non lasciano mai il dispositivo. Dettagli: [informativa sulla privacy](https://orionassistant.xyz/privacy/).
 
-## Modelli disponibili
+---
 
-| Modello | Dimensione | Punto forte |
-|---|---|---|
-| Qwen 3 · 8B *(consigliato)* | 5,2 GB | Il miglior tuttofare: ragiona, scrive codice, parla bene italiano |
-| Gemma 3 · 12B | 8,1 GB | Capisce anche le immagini |
-| DeepSeek R1 · 8B | 5,2 GB | Matematica e logica |
-| Llama 3.1 · 8B | 4,9 GB | Veloce e affidabile |
-| Qwen 3 · 4B | 2,6 GB | Leggero, per PC meno potenti |
+## English
 
-## Domande frequenti
+### What it does
+| | |
+|---|---|
+| ✨ **Answers anything** | Simple explanations, advice, translations, code and step-by-step math. |
+| 🧠 **Thinks when it matters** | *Fast* for simple questions, *Deep* for hard problems, with visible reasoning. |
+| 🌐 **Searches the web** | For news and recent facts it searches online and shows its sources. |
+| 📄 **Reads photos and PDFs** | Snap an exercise or attach your notes: it explains, summarizes and quizzes you. |
+| 🎤 **Talks with you** | Ask out loud and hear the answer (on phone). |
+| 🎨 **Creates images** | Type `/image` followed by a description. |
+| 🔒 **Private mode** | If you want, the brain runs on your device, even offline. |
 
-**È davvero gratis?**
-Sì. Orion e i modelli sono gratuiti e non c'è nessun abbonamento.
+### Install
+- **PC (Windows 10/11):** download **[Orion-Setup.exe](https://github.com/crisssssss86/orion/releases/latest/download/Orion-Setup.exe)**, open it and click **Install**. It works right away with Orion Cloud. If Windows warns you, click **More info** → **Run anyway**.
+- **Phone (Android and iPhone):** open **[orionassistant.xyz/app](https://orionassistant.xyz/app/)** and add it to your Home screen.
 
-**È intelligente come ChatGPT?**
-È bravo nelle cose di tutti i giorni, nel codice e nei ragionamenti. I grandi assistenti online girano su supercomputer e restano più forti sui compiti molto difficili: Orion in cambio è privato e senza costi.
+More: [website](https://orionassistant.xyz/en/) · [privacy policy](https://orionassistant.xyz/en/privacy/)
 
-**Dove vengono salvate le chat?**
-Solo sul tuo PC, nella cartella `%APPDATA%\orion`.
+---
 
-**Funziona su Mac o sul telefono?**
-Per ora solo su Windows 10 e 11.
+## Per sviluppatori · For developers
 
-## Per sviluppatori
-
-Orion è fatto con [Electron](https://www.electronjs.org/) e usa [Ollama](https://ollama.com) per far girare i modelli in locale.
+Orion per PC è fatto con [Electron](https://www.electronjs.org/). Orion Cloud usa modelli open-source tramite un server su Netlify; la modalità privata usa [Ollama](https://ollama.com).
 
 ```powershell
 git clone https://github.com/crisssssss86/orion.git
 cd orion
 npm install
-npm start          # avvia Orion in modalità sviluppo
+npm start          # avvia Orion
 npm run dist       # crea dist\Orion-Setup.exe
 ```
 
-Struttura del progetto:
-
-```
-main.js            finestra, salvataggi, collegamento a Ollama e installazione automatica del motore
-preload.js         ponte sicuro tra finestra e processo principale
-renderer/          interfaccia (HTML, CSS, JavaScript)
-assets/icon.png    icona dell'app
-```
-
 ## Crediti
+Orion usa modelli open-source come GPT-OSS, Qwen e Llama e, in modalità privata, il motore [Ollama](https://github.com/ollama/ollama) (licenza MIT). Ogni modello ha la propria licenza.
 
-Orion usa il motore open-source [Ollama](https://github.com/ollama/ollama) (licenza MIT) e modelli di terze parti, ognuno con la propria licenza: [Qwen 3](https://huggingface.co/Qwen) di Alibaba (Apache 2.0), [Gemma 3](https://ai.google.dev/gemma) di Google, [Llama 3.1](https://www.llama.com) di Meta e [DeepSeek R1](https://github.com/deepseek-ai/DeepSeek-R1) (MIT).
-
-<div align="center"><sub>Fatto con cura da criss · © 2026 Orion</sub></div>
+<div align="center"><sub>© 2026 Orion</sub></div>
